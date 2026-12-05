@@ -22,6 +22,7 @@ namespace WetScrubber.Services
         private static readonly Dictionary<ConstructionMaterial, double> MaxServiceTempC = new()
         {
             [ConstructionMaterial.PP] = 80,
+            [ConstructionMaterial.PPH] = 80,   // placeholder: set per supplier datasheet
             [ConstructionMaterial.HDPE] = 60,
             [ConstructionMaterial.PVC] = 60,
             [ConstructionMaterial.FRP] = 90,

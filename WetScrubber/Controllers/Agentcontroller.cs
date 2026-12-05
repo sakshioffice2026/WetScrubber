@@ -419,6 +419,22 @@ namespace WetScrubber.Controllers
             try
             {
                 var draft = _store.GetOrCreate(sessionKey);
+
+                if (draft.ScrubberType != ScrubberType.PackedTower)
+                {
+                    return Ok(new
+                    {
+                        message =
+                            "The optimizer currently supports packed tower designs only.",
+                        designComplete = false,
+                        missingFields = Array.Empty<string>(),
+                        calculation = (JsonElement?)null,
+                        checks = (JsonElement?)null,
+                        draft,
+                        optimization = (object?)null
+                    });
+                }
+
                 var missing = draft.GetMissingMandatoryFields();
 
                 if (missing.Count > 0)
@@ -705,8 +721,8 @@ namespace WetScrubber.Controllers
                 "PallRing50";
 
             var pollutant =
-                await _lookups.FindPollutantAsync(
-                    draft.PollutantName,
+                await _design.ResolvePollutantAsync(
+                    draft,
                     ct);
 
             var liquid =
@@ -744,10 +760,13 @@ namespace WetScrubber.Controllers
                 {
                     ProjectId = project.ProjectId,
                     DesignName = designName,
-                    ScrubberType = ScrubberType.PackedTower,
+                    ScrubberType = draft.ScrubberType,
                     ShellMaterial = draft.ShellMaterial,
                     InternalMaterial = draft.InternalMaterial,
-                    PackingCode = packingCode,
+                    PackingCode =
+                        draft.ScrubberType == ScrubberType.PackedTower
+                            ? packingCode
+                            : null,
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                 };

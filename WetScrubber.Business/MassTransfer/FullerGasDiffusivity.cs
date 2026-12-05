@@ -32,7 +32,9 @@ namespace WetScrubber.Business.MassTransfer
             ["SO2"] = 41.1,
             ["HCl"] = 21.0,  // estimated: H(1.98) + Cl(19.5)
             ["H2S"] = 20.96, // estimated: 2*H(1.98) + S(17.0)
-            ["Cl2"] = 39.0   // estimated: 2*Cl(19.5)
+            ["Cl2"] = 39.0,  // estimated: 2*Cl(19.5)
+            ["HF"] = 16.7,   // estimated: H(1.98) + F(14.7)
+            ["SiF4"] = 62.0  // ESTIMATE - verify against a primary source
         };
 
         public static bool TryGetDiffusionVolume(string code, out double volume)

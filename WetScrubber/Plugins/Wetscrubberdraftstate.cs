@@ -12,6 +12,14 @@ namespace WetScrubber.Plugins
         [JsonIgnore]
         public DateTime LastUpdatedUtc { get; set; } = DateTime.UtcNow;
 
+        // ── Scrubber type ────────────────────────────────────────
+        public ScrubberType ScrubberType { get; set; } = ScrubberType.PackedTower;
+
+        // ── Venturi inputs (used only when ScrubberType is Venturi) ──
+        public double VenturiParticleDiameterMicron { get; set; } = 5.0;
+        public double VenturiParticleDensityKgM3 { get; set; } = 1500.0;
+        public double VenturiThroatVelocityMs { get; set; } = 80.0;
+
         // ── Gas stream ───────────────────────────────────────────
         public double? NormalFlowRate { get; set; }          // Nm³/hr
         public double? ActualFlowRate { get; set; }          // m³/hr
@@ -51,14 +59,16 @@ namespace WetScrubber.Plugins
                 missing.Add("inlet gas temperature (°C)");
             }
 
-            if (string.IsNullOrWhiteSpace(PollutantName))
+            if (ScrubberType != ScrubberType.VenturiScrubber && string.IsNullOrWhiteSpace(PollutantName))
             {
                 missing.Add("pollutant name");
             }
 
             if (InletConcentration is null)
             {
-                missing.Add("inlet pollutant concentration (mg/Nm³)");
+                missing.Add(ScrubberType == ScrubberType.VenturiScrubber
+                    ? "inlet dust concentration (mg/Nm³)"
+                    : "inlet pollutant concentration (mg/Nm³)");
             }
 
             return missing;

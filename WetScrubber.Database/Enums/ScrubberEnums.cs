@@ -21,7 +21,8 @@ namespace WetScrubber.Database.Enums
         PVC = 4,
         SS316 = 5,
         HastelloyC = 6,
-        CarbonSteel = 7
+        CarbonSteel = 7,
+        PPH = 8
     }
 
     // ── Project status ────────────────────────────────────────────

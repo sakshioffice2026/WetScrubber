@@ -77,7 +77,8 @@
         4: 'PVC',
         5: 'SS316',
         6: 'HastelloyC',
-        7: 'CarbonSteel'
+        7: 'CarbonSteel',
+        8: 'PPH'
     };
 
     var busy = false;

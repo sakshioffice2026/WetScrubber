@@ -374,6 +374,7 @@ namespace WetScrubber.Business.Diagnostics
             new System.Collections.Generic.Dictionary<string, double>(System.StringComparer.OrdinalIgnoreCase)
             {
                 ["PP"] = 80,
+                ["PPH"] = 80,   // placeholder: set per supplier datasheet
                 ["HDPE"] = 60,
                 ["PVC"] = 60,
                 ["FRP"] = 90,

@@ -47,6 +47,7 @@ namespace WetScrubber.Plugins
         private static readonly HashSet<ConstructionMaterial> PlasticMaterials = new()
         {
             ConstructionMaterial.PP,
+            ConstructionMaterial.PPH,
             ConstructionMaterial.HDPE,
             ConstructionMaterial.PVC,
             ConstructionMaterial.FRP

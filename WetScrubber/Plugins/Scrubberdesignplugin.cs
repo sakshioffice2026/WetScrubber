@@ -35,8 +35,8 @@ namespace WetScrubber.Plugins
               "liquidTemperature": "number, liquid temperature in degrees Celsius",
               "liquidToGasRatio": "number, L/G ratio in L per m3 of gas; the user may write it as L/G, LG ratio or liquid to gas ratio, for example L/G 1.5 means 1.5",
               "packingCode": "string, packing code, for example PallRing50",
-              "shellMaterial": "string, one of FRP, PP, HDPE, PVC, SS316, HastelloyC, CarbonSteel",
-              "internalMaterial": "string, material of packing and internals, one of FRP, PP, HDPE, PVC, SS316, HastelloyC, CarbonSteel"
+              "shellMaterial": "string, one of FRP, PP, PPH, HDPE, PVC, SS316, HastelloyC, CarbonSteel",
+              "internalMaterial": "string, material of packing and internals, one of FRP, PP, PPH, HDPE, PVC, SS316, HastelloyC, CarbonSteel"
             }
             """;
 
@@ -105,6 +105,9 @@ namespace WetScrubber.Plugins
         }
 
         // ── Deterministic computation ───────────────────────────────────────
+
+        public Task<Pollutant?> ResolvePollutantAsync(WetScrubberDraftState draft, CancellationToken ct = default)
+            => _lookups.FindPollutantAsync(draft.PollutantName, ct);
 
         public async Task<AgentComputation> ComputeAsync(WetScrubberDraftState draft, CancellationToken ct = default)
         {
@@ -301,6 +304,7 @@ namespace WetScrubber.Plugins
                 ["SO3"] = 80.063,
                 ["HCl"] = 36.461,
                 ["HF"] = 20.006,
+                ["SiF4"] = 104.08,
                 ["NH3"] = 17.031,
                 ["H2S"] = 34.081,
                 ["Cl2"] = 70.906,
@@ -325,6 +329,7 @@ namespace WetScrubber.Plugins
                 "sulfurtrioxide" or "sulphurtrioxide" => "SO3",
                 "hydrogenchloride" or "hydrochloricacid" => "HCl",
                 "hydrogenfluoride" or "hydrofluoricacid" => "HF",
+                "silicontetrafluoride" or "tetrafluorosilane" => "SiF4",
                 "ammonia" => "NH3",
                 "hydrogensulfide" or "hydrogensulphide" => "H2S",
                 "chlorine" => "Cl2",
@@ -401,7 +406,7 @@ namespace WetScrubber.Plugins
 
             // Pollutant
             var pollutant = System.Text.RegularExpressions.Regex.Match(
-                message, @"\b(SO2|SO3|HCl|HF|NH3|H2S|Cl2|NO2|HBr|sulphur dioxide|sulfur dioxide|ammonia|hydrogen chloride|hydrogen sulfide|chlorine)\b", Rx);
+                message, @"\b(SO2|SO3|HCl|HF|SiF4|NH3|H2S|Cl2|NO2|HBr|sulphur dioxide|sulfur dioxide|ammonia|hydrogen chloride|hydrogen sulfide|chlorine)\b", Rx);
 
             if (pollutant.Success)
             {
@@ -447,7 +452,7 @@ namespace WetScrubber.Plugins
 
             // Packing material
             var packing = System.Text.RegularExpressions.Regex.Match(
-                message, @"\b(PP|HDPE|PVC|FRP|SS316L?|polypropylene)\s+packing\b", Rx);
+                message, @"\b(PPH|PP|HDPE|PVC|FRP|SS316L?|polypropylene)\s+packing\b", Rx);
 
             if (packing.Success)
             {
@@ -629,6 +634,10 @@ namespace WetScrubber.Plugins
 
             switch (key)
             {
+                case "pph":
+                case "polypropylenehomopolymer":
+                    material = ConstructionMaterial.PPH;
+                    return true;
                 case "pp":
                 case "polypropylene":
                     material = ConstructionMaterial.PP;
