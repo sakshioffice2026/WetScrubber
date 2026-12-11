@@ -131,7 +131,7 @@
                     <span class="dd-sep">|</span>
                     @(ddIsParticulateOnly ? "Collection" : "Removal"): <strong>@Model.RemovalEfficiency.ToString("F1")</strong><span class="dd-unit">%</span>
                     <span class="dd-sep">|</span>
-                    ΔP: <strong>@Model.PressureDrop.ToString("F0")</strong> <span class="dd-unit">Pa</span>
+                        ΔP: <strong>@(Model.PressureDrop < 10.0 ? Model.PressureDrop.ToString("F2") : Model.PressureDrop.ToString("F0"))</strong> <span class="dd-unit">Pa</span>
                 </div>
             </div>
         </div>

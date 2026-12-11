@@ -45,6 +45,9 @@ namespace WetScrubber.Services
         public const double DefaultSprayTowerRelativeVelocityMs = 2.0;
         public const double DefaultSprayTowerHeightCapM = 15.0;
         public const double DefaultSprayTowerLossCoefficient = 1.5;
+        public const double DefaultSprayTowerNozzlePressureDropPa = 0.0;
+        public const double DefaultSprayTowerDemisterPressureDropPa = 0.0;
+        public const double DefaultSprayTowerMinimumInstalledHeightM = 0.0;
         public const double DefaultVenturiDiameterFactor = 2.5;
         public const double DefaultVenturiHeightFactor = 8.0;
         public const double DefaultVenturiParticleGeometricStdDev = 1.0;
@@ -83,6 +86,9 @@ namespace WetScrubber.Services
             public double SprayTowerRelativeVelocityMs { get; init; } = DefaultSprayTowerRelativeVelocityMs;
             public double SprayTowerHeightCapM { get; init; } = DefaultSprayTowerHeightCapM;
             public double SprayTowerLossCoefficient { get; init; } = DefaultSprayTowerLossCoefficient;
+            public double SprayTowerNozzlePressureDropPa { get; init; } = DefaultSprayTowerNozzlePressureDropPa;
+            public double SprayTowerDemisterPressureDropPa { get; init; } = DefaultSprayTowerDemisterPressureDropPa;
+            public double SprayTowerMinimumInstalledHeightM { get; init; } = DefaultSprayTowerMinimumInstalledHeightM;
             public double SprayTowerDesignVelocityMs { get; init; } = DefaultSprayTowerDesignVelocityMs;
             public double SprayTowerRemovalCoefficient { get; init; } = DefaultSprayTowerRemovalCoefficient;
             public double SprayTowerHeightPerM3S { get; init; } = DefaultSprayTowerHeightPerM3S;
@@ -125,6 +131,9 @@ namespace WetScrubber.Services
         public static double SprayTowerRelativeVelocityMs => _current.SprayTowerRelativeVelocityMs;
         public static double SprayTowerHeightCapM => _current.SprayTowerHeightCapM;
         public static double SprayTowerLossCoefficient => _current.SprayTowerLossCoefficient;
+        public static double SprayTowerNozzlePressureDropPa => _current.SprayTowerNozzlePressureDropPa;
+        public static double SprayTowerDemisterPressureDropPa => _current.SprayTowerDemisterPressureDropPa;
+        public static double SprayTowerMinimumInstalledHeightM => _current.SprayTowerMinimumInstalledHeightM;
         public static double SprayTowerDesignVelocityMs => _current.SprayTowerDesignVelocityMs;
         public static double SprayTowerRemovalCoefficient => _current.SprayTowerRemovalCoefficient;
         public static double SprayTowerHeightPerM3S => _current.SprayTowerHeightPerM3S;
@@ -178,6 +187,9 @@ namespace WetScrubber.Services
                 SprayTowerRelativeVelocityMs = Read(section, nameof(SprayTowerRelativeVelocityMs), DefaultSprayTowerRelativeVelocityMs, 0.1, 10.0),
                 SprayTowerHeightCapM = Read(section, nameof(SprayTowerHeightCapM), DefaultSprayTowerHeightCapM, 1.0, 50.0),
                 SprayTowerLossCoefficient = Read(section, nameof(SprayTowerLossCoefficient), DefaultSprayTowerLossCoefficient, 0.1, 10.0),
+                SprayTowerNozzlePressureDropPa = Read(section, nameof(SprayTowerNozzlePressureDropPa), DefaultSprayTowerNozzlePressureDropPa, 0.0, 5000.0),
+                SprayTowerDemisterPressureDropPa = Read(section, nameof(SprayTowerDemisterPressureDropPa), DefaultSprayTowerDemisterPressureDropPa, 0.0, 2000.0),
+                SprayTowerMinimumInstalledHeightM = Read(section, nameof(SprayTowerMinimumInstalledHeightM), DefaultSprayTowerMinimumInstalledHeightM, 0.0, 50.0),
                 SprayTowerDesignVelocityMs = Read(section, nameof(SprayTowerDesignVelocityMs), DefaultSprayTowerDesignVelocityMs, 0.2, 3.0),
                 SprayTowerRemovalCoefficient = Read(section, nameof(SprayTowerRemovalCoefficient), DefaultSprayTowerRemovalCoefficient, 0.01, 10.0),
                 SprayTowerHeightPerM3S = Read(section, nameof(SprayTowerHeightPerM3S), DefaultSprayTowerHeightPerM3S, 0.0, 50.0),
@@ -214,6 +226,11 @@ namespace WetScrubber.Services
                   && next.CycloneVelocityWarnMaxMs <= next.CycloneVelocityHardMaxMs))
                 throw new InvalidOperationException(
                     $"{SectionName}: cyclone velocity limits must satisfy HardMin <= WarnMin <= WarnMax <= HardMax.");
+
+            if (next.SprayTowerMinimumInstalledHeightM > next.SprayTowerHeightCapM)
+                throw new InvalidOperationException(
+                    $"{SectionName}:{nameof(SprayTowerMinimumInstalledHeightM)} must not exceed " +
+                    $"{nameof(SprayTowerHeightCapM)} ({next.SprayTowerHeightCapM}); got {next.SprayTowerMinimumInstalledHeightM}.");
 
             _current = next;
         }

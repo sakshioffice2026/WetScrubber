@@ -100,7 +100,7 @@
             </div>
             <div class="verdict-stat">
                 <span class="verdict-stat-label">Pressure drop</span>
-                <span class="verdict-stat-value">@calcResult.PressureDrop.ToString("N0")<small>Pa</small></span>
+                <span class="verdict-stat-value">@(calcResult.PressureDrop < 10.0 ? calcResult.PressureDrop.ToString("N2") : calcResult.PressureDrop.ToString("N0"))<small>Pa</small></span>
             </div>
             <div class="verdict-stat">
                 <span class="verdict-stat-label">Total power</span>
@@ -142,7 +142,7 @@
         </div></div>
         <div class="col"><div class="result-kpi h-100 kpi-indigo">
             <div class="result-kpi-label">@(isPackedTower ? "Pressure Drop Across Packing" : isSprayTower ? "Spray Tower Pressure Drop" : isVenturi ? "Venturi Pressure Drop" : isWetCyclone ? "Cyclone Pressure Drop" : isImpingement ? "Total Plate Pressure Drop" : "Pressure Drop")</div>
-            <div class="result-kpi-value">@calcResult.PressureDrop.ToString("N0")<span class="result-kpi-unit">Pa</span></div>
+                <div class="result-kpi-value">@(calcResult.PressureDrop < 10.0 ? calcResult.PressureDrop.ToString("N2") : calcResult.PressureDrop.ToString("N0"))<span class="result-kpi-unit">Pa</span></div>
            
         </div></div>
         <div class="col"><div class="result-kpi h-100 kpi-sky">
@@ -171,7 +171,10 @@
             <div class="result-kpi-label">Total Power</div>
             <div class="result-kpi-value">@calcResult.TotalPowerKW.ToString("F2")<span class="result-kpi-unit">kW</span></div>
             <div class="result-kpi-sub">Fan @calcResult.FanPowerKW.ToString("F2") + Pump @calcResult.PumpPowerKW.ToString("F2") kW</div>
-            @if (calcResult.SystemPressureDrop > 0) { <div class="result-kpi-sub">Fan basis: @calcResult.SystemPressureDrop.ToString("N0") Pa total (@calcResult.PressureDrop.ToString("N0") Pa equipment + @calcResult.AuxiliaryPressureDropPa.ToString("N0") Pa auxiliary)</div> }
+                @if (calcResult.SystemPressureDrop > 0)
+                {
+                    <div class="result-kpi-sub">Fan basis: @calcResult.SystemPressureDrop.ToString("N0") Pa total (@(calcResult.PressureDrop < 10.0 ? calcResult.PressureDrop.ToString("N2") : calcResult.PressureDrop.ToString("N0")) Pa equipment + @calcResult.AuxiliaryPressureDropPa.ToString("N0") Pa auxiliary)</div>
+                }
         </div></div>
     </div>
 </section>

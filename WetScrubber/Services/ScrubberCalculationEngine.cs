@@ -1128,10 +1128,10 @@ namespace WetScrubber.Services
             double actualGasVelocity = gasFlowM3S / areaM2;
             double liquidFlowM3S = vm.LiquidToGasRatio * gasFlowM3S / 1000.0;
             double liquidFlux = liquidFlowM3S / areaM2;
-            const double dropletDiameterM = 0.001;
-            const double relativeVelocityMS = 2.0;
-            const double towerHeightCapM = 15.0;
-            const double lossCoefficient = 1.5;
+            double dropletDiameterM = DesignBasisSettings.SprayTowerDropletDiameterM;
+            double relativeVelocityMS = DesignBasisSettings.SprayTowerRelativeVelocityMs;
+            double towerHeightCapM = DesignBasisSettings.SprayTowerHeightCapM;
+            double lossCoefficient = DesignBasisSettings.SprayTowerLossCoefficient;
 
             var pollutantInputs = vm.Pollutants;
             var densityBasisPollutant = pollutantInputs.FirstOrDefault();
@@ -1235,9 +1235,18 @@ namespace WetScrubber.Services
             if (!double.IsFinite(governingHeight) || governingHeight <= 0.0)
                 governingHeight = towerHeightCapM;
 
+            double requiredHeightM = Math.Ceiling(governingHeight * 100.0) / 100.0;
+            double minimumInstalledHeightM = DesignBasisSettings.SprayTowerMinimumInstalledHeightM;
             double installedHeight = Math.Min(
                 towerHeightCapM,
-                Math.Ceiling(governingHeight * 100.0) / 100.0);
+                Math.Max(requiredHeightM, minimumInstalledHeightM));
+            if (installedHeight > requiredHeightM)
+            {
+                result.Warnings.Add(
+                    $"SPRAY TOWER MINIMUM HEIGHT: the screening model needs only {requiredHeightM:0.##} m, " +
+                    $"so the configured minimum installed spray height of {installedHeight:0.##} m is used " +
+                    "(multiple spray levels, drop-out and demister space). Removal is evaluated at this height.");
+            }
 
             if (transferResults.Count > 1)
             {
@@ -1284,7 +1293,10 @@ namespace WetScrubber.Services
             result.SprayTowerHTU = transferResults.Count > 0 && result.SprayTowerNTU > 0.0
                 ? Math.Round(installedHeight / result.SprayTowerNTU, 3)
                 : 0.0;
-            result.PressureDrop = Math.Round(0.5 * actualGasDensity * actualGasVelocity * actualGasVelocity * lossCoefficient, 2);
+            double dynamicPressureDropPa = 0.5 * actualGasDensity * actualGasVelocity * actualGasVelocity * lossCoefficient;
+            double nozzlePressureDropPa = DesignBasisSettings.SprayTowerNozzlePressureDropPa;
+            double demisterPressureDropPa = DesignBasisSettings.SprayTowerDemisterPressureDropPa;
+            result.PressureDrop = Math.Round(dynamicPressureDropPa + nozzlePressureDropPa + demisterPressureDropPa, 2);
             result.AuxiliaryPressureDropPa = DesignBasisSettings.SprayTowerAuxiliaryPressureDropPa;
             result.SystemPressureDrop = result.PressureDrop + result.AuxiliaryPressureDropPa;
             result.FanPowerKW = Math.Round(CalculateFanPower(gasFlowM3S, result.SystemPressureDrop), 2);
@@ -1302,7 +1314,18 @@ namespace WetScrubber.Services
             result.PumpPowerKW = Math.Round(CalculatePumpPower(result.LiquidFlowRateM3Hr, DesignBasisSettings.SprayTowerPumpHeadM, vm.LiquidDensity), 2);
             result.ScrubberType = "Spray Tower";
             result.Warnings.Add("SPRAY TOWER SCREENING MODEL: gas-film-controlled droplet absorption uses an assumed 1 mm droplet diameter and 2 m/s gas-droplet relative velocity. Liquid-film resistance, reaction enhancement, droplet-size distribution, coalescence, and entrainment are not modeled; validate inputs and correlations before design.");
-            result.Warnings.Add("SPRAY TOWER PRESSURE DROP: uses K=1.5 dynamic pressure plus the configured auxiliary allowance; this is preliminary, not a validated wet-tower correlation.");
+            result.Warnings.Add(
+    $"SPRAY TOWER PRESSURE DROP: dynamic head with K={lossCoefficient:0.##} = {dynamicPressureDropPa:0.##} Pa, " +
+    $"plus nozzle/header allowance {nozzlePressureDropPa:0.##} Pa and demister allowance {demisterPressureDropPa:0.##} Pa, " +
+    "plus the configured auxiliary allowance; this is preliminary, not a validated wet-tower correlation.");
+            if (nozzlePressureDropPa <= 0.0 && demisterPressureDropPa <= 0.0)
+            {
+                result.Warnings.Add(
+                    "SPRAY TOWER PRESSURE DROP: spray-nozzle and demister allowances are 0, so the reported equipment " +
+                    "pressure drop is only the gas dynamic head and is unrealistically low. Set " +
+                    "DesignBasis:SprayTowerNozzlePressureDropPa and DesignBasis:SprayTowerDemisterPressureDropPa " +
+                    "from vendor data before sizing the fan.");
+            }
             if (installedHeight >= towerHeightCapM)
             {
                 result.IsFeasible = false;
